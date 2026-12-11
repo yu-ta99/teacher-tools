@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先生の業務効率化ツール置き場（試作）</title>
+<meta name="description" content="福岡市・他校の先生向けに、自作の業務効率化アプリやデータをダウンロードできるサイトです。">
+<style>
+  :root{--bg:#faf7f2;--card:#fff;--ink:#2b2620;--muted:#7a6f63;--accent:#2e7d6b;--accent2:#e8f3f0;--line:#e7ded2;--warn:#fff6e5;--warnline:#ecd9a8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
+  header{background:var(--card);border-bottom:1px solid var(--line)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  .site-title{padding:28px 0 6px;font-size:28px;font-weight:700}
+  .site-sub{color:var(--muted);padding-bottom:24px;font-size:15px}
+  main{padding:28px 0 64px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .controls input[type=search]{flex:1 1 220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:14px}
+  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;transition:box-shadow .15s}
+  .card:hover{box-shadow:0 6px 20px rgba(60,45,20,.10)}
+  .cat{display:inline-block;background:var(--accent2);color:var(--accent);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700;margin-bottom:10px}
+  .card h2{font-size:19px;margin:0 0 8px;line-height:1.45}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .meta{margin-top:14px;font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+  .soon{opacity:.65}
+  .badge-soon{background:#f1e9db;color:#8a6d2f}
+  article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px}
+  @media(max-width:640px){article{padding:22px 18px}.site-title{font-size:23px}}
+  article h1{font-size:26px;line-height:1.45;margin:6px 0 10px}
+  article h2{font-size:19px;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent2)}
+  article ul,article ol{padding-left:1.4em}
+  .lead{font-size:16px}
+  .dl{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 28px;margin:8px 0 4px;font-size:16px}
+  .dl:hover{filter:brightness(1.08)}
+  .dl-note{font-size:13px;color:var(--muted)}
+  .note{background:var(--warn);border:1px solid var(--warnline);border-radius:12px;padding:14px 18px;font-size:14px}
+  .back{display:inline-block;margin-bottom:18px;color:var(--accent);text-decoration:none;font-weight:700}
+  footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px 0 40px}
+  .empty{color:var(--muted);text-align:center;padding:48px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="site-title">先生の業務効率化ツール置き場</div>
+  <div class="site-sub">日々の校務で「これ、面倒だな」と思って作ったアプリやデータを置いています。福岡市・他校の先生も、自由にダウンロードして使ってください。</div>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">
+  ※ 各ツールは自己責任でご利用ください。生徒の個人情報を扱う場合は、所属校の規程を必ずご確認ください。<br>
+  ※ サイト名・運営者名は試作段階の仮置きです。
+</div></footer>
+
+<script>
+/* ============================================================
+   ツールを追加するときは、この TOOLS に項目を1つ足すだけ。
+   一覧カードと詳細ページが自動で増えます。
+   ============================================================ */
+const TOOLS = [
+  {
+    id: "student-guidance",
+    title: "生徒指導サポートアプリ",
+    category: "生徒指導",
+    summary: "聴き取り記録を時系列で整理し、論点・次に聴くこと・指導の方向性をまとめて、報告書まで作れるアプリです。",
+    env: "Chrome（Windows / Mac）",
+    updated: "2026-12-11",
+    download: "downloads/student-guidance-support.zip",
+    downloadLabel: "配布用セットをダウンロード（zip）",
+    body: `
+      <p class="lead">生徒同士のトラブルなどで複数の生徒から聴き取りをしたあと、「誰が何と言ったか」「食い違っている点はどこか」「次に何を聴くか」を整理する作業を助けるアプリです。</p>
+      <h2>できること</h2>
+      <ul>
+        <li>案件ごとに、生徒ごとの聴き取り記録を「時系列メモ」で残せる（人物ごとのレーン表示）</li>
+        <li>匿名化したプロンプトをGeminiに渡す1往復で、論点・次に聴くこと・指導の方向性の下書きが作れる</li>
+        <li>指導の結果を日付ごとに記録し、報告書（PDF / Word）にまとめられる</li>
+        <li>すべて片付いた後に、案件の概要だけから指導の結果を後追い入力することも可能</li>
+      </ul>
+      <h2>使い方</h2>
+      <ol>
+        <li>zipを展開し、同梱の使い方ガイド（PDF）を読む</li>
+        <li>HTMLファイルをChromeで開き、自分のパスフレーズを設定する</li>
+        <li>まずはダミーデータで操作を試してから、実データで使う</li>
+      </ol>
+      <h2>大切な注意</h2>
+      <div class="note">
+        記録はファイルの中ではなく、<b>開いたPCのブラウザの中</b>に暗号化して保存されます。別のPCでは見えません。定期的にバックアップを書き出してください。パスフレーズを忘れると復元できません。AIに渡すときは匿名化プロンプトを使い、コピー前にあだ名などが残っていないか確認してください。実データで使う前に、所属校の規程確認をお願いします。
+      </div>`
+  },
+  {
+    id: "feedback-from-excel",
+    title: "フィードバック送信ツール（Excel → Gmail）",
+    category: "授業",
+    summary: "Excelに書いた生徒へのフィードバックを、Gmailで一人ひとりに一括送信します。スプレッドシートへの貼り付け作業が不要になります。",
+    env: "Windows（Excel必須）",
+    updated: "2026-12-03",
+    download: "downloads/feedback-from-excel.zip",
+    downloadLabel: "ツールをダウンロード（zip）",
+    body: `
+      <p class="lead">授業の振り返りへのフィードバックをExcelで書いている先生向け。フォルダ内のExcelファイルを直接読み、Gmailで生徒一人ひとりに送信します。</p>
+      <h2>できること</h2>
+      <ul>
+        <li>フォルダを選ぶだけで、配下のExcelファイルすべてが対象になる</li>
+        <li>送信前に、対象・スキップ件数のプレビューが表示される（確認してから送信）</li>
+        <li>送信日時と結果がExcelファイル自体に記録され、再実行しても二重送信しない</li>
+      </ul>
+      <h2>使い方</h2>
+      <ol>
+        <li>zipを展開し、READMEを読む（初回のみ、Gmail APIの認証ファイル作成が必要です）</li>
+        <li>対象のExcelファイルをすべて閉じる</li>
+        <li><code>Run-FeedbackSender.bat</code> を実行し、フォルダを選ぶ</li>
+      </ol>
+      <h2>前提</h2>
+      <ul>
+        <li>列構成：D列＝生徒の記述、E列＝メールアドレス、H列＝フィードバック</li>
+        <li>初回設定として、Google Cloudで認証ファイル（credentials.json）を作成する手順があります。READMEに詳しく書いてあります</li>
+      </ul>`
+  },
+  {
+    id: "label-secret-to-open",
+    title: "ラベル変更ツール（secret → open）",
+    category: "事務",
+    summary: "フォルダ内のExcel・Word・PowerPointファイルの秘密度ラベルを、secretからopenに一括変更します。",
+    env: "Windows（Purviewクライアント必須）",
+    updated: "2026-12-03",
+    download: "downloads/label-secret-to-open.zip",
+    downloadLabel: "ツールをダウンロード（zip）",
+    body: `
+      <p class="lead">秘密度ラベルが付いたファイルを大量に扱う場面で、1つずつ開いて変更する手間をなくすツールです。</p>
+      <h2>できること</h2>
+      <ul>
+        <li>選択したフォルダ（サブフォルダ含む）のOfficeファイルのラベルを一括変更</li>
+        <li>実行前にプレビュー、実行後に結果CSVが残るので、失敗したファイルが分かる</li>
+      </ul>
+      <h2>使い方</h2>
+      <ol>
+        <li>zipを展開し、READMEで前提条件を確認する</li>
+        <li><code>Run-LabelChanger.bat</code> をダブルクリックする</li>
+        <li>対象フォルダを選ぶ</li>
+      </ol>
+      <h2>前提</h2>
+      <div class="note">Microsoft Purview Information Protection クライアントがインストールされているPCでのみ動作します。入っていない場合は、案内を表示して終了します。</div>`
+  },
+  {
+    id: "classroom-url-opener",
+    title: "Classroom URL Opener（Chrome拡張）",
+    category: "拡張機能",
+    summary: "Google Classroomで生徒が提出したURLだけを、一括で開く拡張機能です。提出物の確認が一気に楽になります。",
+    env: "Chrome",
+    updated: "準備中",
+    soon: true,
+    body: `<p class="lead">現在、配布できる形に整備中です。公開までもう少しお待ちください。</p>`
+  },
+  {
+    id: "url-set-opener",
+    title: "URLセットオープナー（Chrome拡張）",
+    category: "拡張機能",
+    summary: "登録したURLのセットを、ワンクリックで一括で開く拡張機能です。朝の定番サイト巡回に。",
+    env: "Chrome",
+    updated: "準備中",
+    soon: true,
+    body: `<p class="lead">現在、配布できる形に整備中です。公開までもう少しお待ちください。</p>`
+  },
+  {
+    id: "custom-newtab",
+    title: "教育向けカスタム新しいタブ（Chrome拡張）",
+    category: "拡張機能",
+    summary: "新しいタブページを、ショートカットを自由に追加・整理できる教育向けページに置き換えます。",
+    env: "Chrome",
+    updated: "2025-06-16",
+    download: "downloads/custom-newtab.zip",
+    downloadLabel: "拡張機能をダウンロード（zip）",
+    body: `
+      <p class="lead">よく使う校務サイトや教材へのショートカットを、新しいタブに並べておける拡張機能です。</p>
+      <h2>使い方</h2>
+      <ol>
+        <li>zipを展開し、READMEの手順でChromeに読み込む</li>
+        <li>新しいタブを開き、ショートカットを追加・整理する</li>
+      </ol>`
+  },
+  {
+    id: "speech-memo",
+    title: "Speech Memo（音声メモ拡張）",
+    category: "拡張機能",
+    summary: "音声を文字起こしして、コピー＆メモ管理できる拡張機能です。会議メモや思いつきの記録に。",
+    env: "Chrome（マイク必須）",
+    updated: "準備中",
+    soon: true,
+    body: `<p class="lead">現在、配布できる形に整備中です。公開までもう少しお待ちください。</p>`
+  },
+  {
+    id: "drive-recent-sidebar",
+    title: "Drive Recent Sidebar（Chrome拡張）",
+    category: "拡張機能",
+    summary: "Google Driveの最近使用したファイルを、Chromeのサイドパネルに表示する拡張機能です。※初期設定が必要です。",
+    env: "Chrome（Google Cloud設定が必要）",
+    updated: "2026-06-08",
+    download: "downloads/drive-recent-sidebar.zip",
+    downloadLabel: "拡張機能をダウンロード（zip）",
+    body: `
+      <p class="lead">Driveを開かなくても、最近使ったファイルにサイドパネルからすぐアクセスできます。フォルダの階層も表示されます。</p>
+      <h2>大切な注意</h2>
+      <div class="note">この拡張機能は<b>そのままでは動きません</b>。Driveのファイル一覧を読むため、利用者ごとにGoogle CloudでOAuthクライアントID（Chrome拡張機能用）を作成し、manifest.jsonのclient_idを自分のものに書き換える必要があります。少し手間がかかりますが、その分、自分のアカウントの権限だけで動きます。</div>`
+  },
+  {
+    id: "url-opener",
+    title: "URLオープナー（朝の定番サイト一括起動）",
+    category: "事務",
+    summary: "デスクトップのショートカット1つで、毎朝開くサイトを全部まとめて開きます。作り方ガイド付き。",
+    env: "Windows（Chrome）",
+    updated: "2025-12-11",
+    download: "downloads/url-opener.zip",
+    downloadLabel: "ツールをダウンロード（zip）",
+    body: `
+      <p class="lead">朝の始業前、スクリレ・職朝連絡・出欠名簿…と1つずつ開く「プチストレス」をなくすツールです。</p>
+      <h2>使い方</h2>
+      <ol>
+        <li>zipを展開する</li>
+        <li>urls.txtに、毎朝開きたいURLを1行に1つ書く</li>
+        <li>open_urls.batのショートカットをデスクトップに作る。あとは毎朝ダブルクリックするだけ</li>
+      </ol>
+      <p>作り方の詳しい説明は、同梱のPDFガイドに書いてあります。</p>`
+  },
+  {
+    id: "pdf-split",
+    title: "PDF分割・自動命名ツール",
+    category: "事務",
+    summary: "PDFを1ページずつ分割し、名前リストの順番で自動リネームします。生徒ごとの資料配布に。",
+    env: "Windows（pdftk別途入手）",
+    updated: "2026-01-06",
+    download: "downloads/pdf-split.zip",
+    downloadLabel: "ツールをダウンロード（zip）",
+    body: `
+      <p class="lead">全員分の評価資料が1つのPDFになっているとき、1ページずつ分割して「山田太郎.pdf」のように名前を付け直す作業を自動化します。すべてローカルPC内で処理され、インターネット接続は不要です。</p>
+      <h2>使い方</h2>
+      <ol>
+        <li>zipを展開し、manual.txt（説明書）を読む</li>
+        <li>分割に使うpdftk（無料）を入手して、pdftk/bin/pdftk.exeになるよう配置する</li>
+        <li>元PDFを1つ入れ、names.txtにページ順に名前を書き、batを実行する</li>
+      </ol>
+      <div class="note">pdftkは第三者製ツールのため同梱していません。入手先は説明書とREADMEを確認してください。</div>`
+  },
+  {
+    id: "dify-apps",
+    title: "Difyアプリ集（議事録・テスト問題・三者面談・振り返り）",
+    category: "AI活用",
+    summary: "Difyで作った校務向けAIアプリ4点のDSLファイル集。インポートするだけで自分のDifyで使えます。",
+    env: "Difyアカウント＋AIモデルのAPIキー",
+    updated: "準備中",
+    soon: true,
+    body: `<p class="lead">現在、配布できる形に整備中です。公開までもう少しお待ちください。</p>`
+  },
+  {
+    id: "writing-evaluation",
+    title: "文章評価アプリ（ルーブリックAI評価）",
+    category: "授業",
+    summary: "ルーブリックを基にAIが生徒の記述を評価し、理由とフィードバックのたたき台を作ります。作り方ガイド付き。",
+    env: "Dify＋Excel",
+    updated: "2025-12-09",
+    download: "downloads/writing-evaluation.zip",
+    downloadLabel: "配布セットをダウンロード（zip）",
+    body: `
+      <p class="lead">教師が用意したルーブリックを基に、AIが生徒の文章を評価して「なぜその評価か」とフィードバック文のたたき台を生成します。最終判断はもちろん先生です。</p>
+      <h2>中身</h2>
+      <ul>
+        <li>作り方ガイド（PDF）：Difyのアカウント作成から手順を解説</li>
+        <li>DifyアプリのDSLファイル</li>
+        <li>補助VBA2点（クラス分割、出席番号の欠番挿入）</li>
+      </ul>
+      <h2>前提</h2>
+      <p>生徒の記述をExcelファイルに落とし込める場合に使えます（Googleフォーム＋スプレッドシートなど）。ドキュメント・スライド・紙ベースの評価物には使えません。</p>`
+  },
+  {
+    id: "exam-supervision",
+    title: "試験監督割マクロ（Excel）",
+    category: "事務",
+    summary: "制約条件を踏まえて試験監督の割り振りを自動で組むExcelマクロです。使い方ガイド付き。",
+    env: "Windows（Excel）",
+    updated: "2025-12-19",
+    download: "downloads/exam-supervision.zip",
+    downloadLabel: "配布セットをダウンロード（zip）",
+    body: `
+      <p class="lead">担当クラスの偏りや特別な事情など、制約が多くて面倒な試験監督割を自動化します。</p>
+      <h2>割り振りのルール（優先度順）</h2>
+      <ul>
+        <li>自分の教科は監督を割り振らない</li>
+        <li>出張などがあれば割り振らない</li>
+        <li>試験1日目の1時間目は、担任が自分のクラスを担当する</li>
+        <li>監督するクラスと教科に偏りが出ないようにする</li>
+        <li>1日の中で、できる限り同じクラスに割り振らない</li>
+      </ul>
+      <h2>使い方</h2>
+      <p>同梱の使い方ガイド（PDF）を読んでください。Excel内の教員名はサンプル（教員A〜J）に置き換えてあるので、自分の学校の教員名に書き換えて使います。</p>`
+  },
+  {
+    id: "qubina-workbook",
+    title: "キュビナ ワークブック評価VBA",
+    category: "授業",
+    summary: "キュビナのワークブック評価データをExcelで扱うためのVBAマクロ（重複除去）です。",
+    env: "Windows（Excel）",
+    updated: "2026-10-02",
+    download: "downloads/qubina-workbook.zip",
+    downloadLabel: "マクロをダウンロード（zip）",
+    body: `
+      <p class="lead">キュビナから出力したワークブック評価データの、6行目以降の重複を取り除くVBAマクロです。</p>
+      <h2>使い方</h2>
+      <ol>
+        <li>ExcelのVBAエディタを開く</li>
+        <li>標準モジュールに workbook-evaluation.bas をインポートする</li>
+        <li>対象シートを開いた状態でマクロを実行する</li>
+      </ol>
+      <p>※ 元のサンプルExcelファイルは秘密度ラベルで保護されていて他のPCで開けないため、同梱していません。</p>`
+  },
+  {
+    id: "recommended-gadgets",
+    title: "おすすめガジェット紹介スライド",
+    category: "資料",
+    summary: "先生向けPC周辺機器のおすすめ紹介スライド（トラックボールマウス、モニター、キーボード）。校内研修にどうぞ。",
+    env: "PowerPoint",
+    updated: "2026-01-29",
+    download: "downloads/recommended-gadgets.zip",
+    downloadLabel: "スライドをダウンロード（zip）",
+    body: `
+      <p class="lead">完全主観で選んだ、作業が快適になるPC周辺機器の紹介スライドです。</p>
+      <h2>中身</h2>
+      <ul>
+        <li>おすすめ① トラックボールマウス（手首の疲労が少なく省スペース）</li>
+        <li>おすすめ② モニター（作業効率が上がる。接続方法の選び方）</li>
+        <li>おすすめ③ キーボード（種類の違いとREALFORCEの紹介）</li>
+      </ul>
+      <p>校内研修などで自由に使ってください。</p>`
+  },
+  {
+    id: "teacher-planner",
+    title: "先生用手帳アプリ",
+    category: "事務",
+    summary: "1週間の時間割と教材を管理し、Google Classroomへの課題投稿までつなげる手帳アプリです。",
+    env: "Googleアカウント",
+    updated: "準備中",
+    soon: true,
+    body: `<p class="lead">現在、他の先生が自分のアカウントで使える「配布用」の形に整備中です。公開までもう少しお待ちください。</p>`
+  },
+  {
+    id: "slide-grading",
+    title: "スライド自動採点ワークフロー",
+    category: "授業",
+    summary: "生徒が提出したスライドを、ルーブリックに沿って自動で採点・フィードバックする仕組みです。",
+    env: "Google Drive / Classroom",
+    updated: "準備中",
+    soon: true,
+    body: `<p class="lead">現在、配布できる形に整備中です。公開までもう少しお待ちください。</p>`
+  }
+];
+
+const app = document.getElementById("app");
+const CATS = ["すべて", ...new Set(TOOLS.map(t => t.category))];
+let cat = "すべて", query = "";
+
+function esc(s){return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderList(){
+  const items = TOOLS.filter(t =>
+    (cat === "すべて" || t.category === cat) &&
+    (t.title + t.summary + t.category).includes(query));
+  app.innerHTML = `
+    <div class="controls">
+      <input type="search" id="q" placeholder="キーワードで探す（例：フィードバック、生徒指導）" value="${esc(query)}">
+      ${CATS.map(c => `<button class="chip ${c===cat?"on":""}" data-cat="${c}">${c}</button>`).join("")}
+    </div>
+    ${items.length ? `<div class="grid">${items.map(t => `
+      <div class="card ${t.soon?"soon":""}" onclick="location.hash='#/${t.id}'">
+        <span class="cat ${t.soon?"badge-soon":""}">${t.soon?"準備中":t.category}</span>
+        <h2>${esc(t.title)}</h2>
+        <p>${esc(t.summary)}</p>
+        <div class="meta"><span>動作環境：${esc(t.env)}</span><span>更新：${esc(t.updated)}</span></div>
+      </div>`).join("")}</div>`
+    : `<div class="empty">該当するツールがありませんでした。</div>`}`;
+  const q = document.getElementById("q");
+  q.addEventListener("input", e => { query = e.target.value; const v=q.value; renderList(); const n=document.getElementById("q"); n.focus(); n.setSelectionRange(v.length,v.length); });
+  document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { cat = b.dataset.cat; renderList(); });
+}
+
+function renderDetail(t){
+  document.title = t.title + "｜先生の業務効率化ツール置き場";
+  app.innerHTML = `
+    <a class="back" href="#/">← 一覧に戻る</a>
+    <article>
+      <span class="cat ${t.soon?"badge-soon":""}">${t.soon?"準備中":t.category}</span>
+      <h1>${esc(t.title)}</h1>
+      <div class="meta"><span>動作環境：${esc(t.env)}</span><span>更新：${esc(t.updated)}</span></div>
+      ${t.download ? `<p><a class="dl" href="${t.download}" download>⬇ ${esc(t.downloadLabel)}</a><br>
+      <span class="dl-note">zipファイルです。展開してからお使いください。ファイル名は文字化け防止のため英字にしています。</span></p>` : ""}
+      ${t.body}
+    </article>`;
+  window.scrollTo(0,0);
+}
+
+function route(){
+  const id = location.hash.replace("#/","");
+  const t = TOOLS.find(x => x.id === id);
+  if(t) renderDetail(t);
+  else { document.title = "先生の業務効率化ツール置き場（試作）"; renderList(); }
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
