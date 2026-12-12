@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>先生の業務効率化ツール置き場（試作）</title>
+<title>先生の業務効率化ツール置き場</title>
 <meta name="description" content="福岡市・他校の先生向けに、自作の業務効率化アプリやデータをダウンロードできるサイトです。">
 <style>
   :root{--bg:#faf7f2;--card:#fff;--ink:#2b2620;--muted:#7a6f63;--accent:#2e7d6b;--accent2:#e8f3f0;--line:#e7ded2;--warn:#fff6e5;--warnline:#ecd9a8}
@@ -50,8 +50,11 @@
 </div></header>
 <main><div class="wrap" id="app"></div></main>
 <footer><div class="wrap">
-  ※ 各ツールは自己責任でご利用ください。生徒の個人情報を扱う場合は、所属校の規程を必ずご確認ください。<br>
-  ※ サイト名・運営者名は試作段階の仮置きです。
+  ※ このサイトのツールは、校務の効率化のために自作したものです。先生方に自由にダウンロードして使っていただけます。<br>
+  ※ 独学で作ったものなので、うまく動作しない場合があります。利用は自己責任でお願いします。<br>
+  ※ 生徒の個人情報を含むデータでの利用は、各校の情報セキュリティポリシーに従ってください。<br>
+  ※ 改変・再配布は自由です。ただし、認証情報（credentials.json等）を含む形での再配布はしないでください。<br>
+  ※ 問い合わせ先は各ツールの説明ページに記載の連絡先まで。
 </div></footer>
 
 <script>
@@ -401,7 +404,7 @@ function route(){
   const id = location.hash.replace("#/","");
   const t = TOOLS.find(x => x.id === id);
   if(t) renderDetail(t);
-  else { document.title = "先生の業務効率化ツール置き場（試作）"; renderList(); }
+  else { document.title = "先生の業務効率化ツール置き場"; renderList(); }
 }
 window.addEventListener("hashchange", route);
 route();
